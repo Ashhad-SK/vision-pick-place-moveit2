@@ -1,0 +1,63 @@
+base_frame: "arm_base_link"
+camera_frame: "camera_optical_frame"
+table_z: 0.0
+block_height: 0.04
+
+camera_intrinsics:
+  width: 640
+  height: 480
+  fx: 600.0
+  fy: 600.0
+  cx: 320.0
+  cy: 240.0
+
+# With roll=pi, pitch=0, yaw=0: optical +Z points down (-Z_base), +X aligns with +X_base, +Y aligns with -Y_base.
+camera_extrinsics_base_to_optical:
+  x: 0.45
+  y: 0.0
+  z: 0.90
+  roll: 3.141592653589793
+  pitch: 0.0
+  yaw: 0.0
+
+workspace_bounds:
+  x_min: 0.15
+  x_max: 0.75
+  y_min: -0.40
+  y_max: 0.40
+  z_min: 0.01
+  z_max: 0.60
+
+approach_offset_z: 0.12
+retreat_offset_z: 0.14
+grasp_rpy: [3.141592653589793, 0.0, 0.0]
+
+ready_pose:
+  x: 0.35
+  y: 0.0
+  z: 0.35
+  roll: 3.141592653589793
+  pitch: 0.0
+  yaw: 0.0
+
+drop_bins:
+  red:
+    x: 0.30
+    y: -0.32
+    z: 0.08
+  green:
+    x: 0.45
+    y: -0.32
+    z: 0.08
+  blue:
+    x: 0.60
+    y: -0.32
+    z: 0.08
+  aruco:
+    x: 0.45
+    y: 0.32
+    z: 0.08
+  default:
+    x: 0.30
+    y: 0.32
+    z: 0.08

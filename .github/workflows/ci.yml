@@ -1,0 +1,29 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ros-jazzy-xacro liburdfdom-tools \
+            python3-opencv python3-numpy python3-yaml python3-pytest \
+            python3-colcon-common-extensions
+      - name: Build and validate
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build
+          source install/setup.bash
+          P=src/vision_pick_place
+          xacro $P/urdf/arm_workcell.urdf.xacro > /tmp/arm_workcell.urdf
+          check_urdf /tmp/arm_workcell.urdf
+          pytest $P/test -v
+          python3 -m py_compile $P/launch/*.py $P/vision_pick_place/*.py
+          python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('$P/config/*.yaml')]; print('yaml ok')"
+          python3 -c "import xml.dom.minidom as m; m.parse('$P/config/arm.srdf'); print('srdf xml ok')"
+          ros2 run vision_pick_place pick_place_cli --demo
