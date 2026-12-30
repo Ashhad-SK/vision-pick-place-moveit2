@@ -17,16 +17,19 @@ from .planner import PickPlacePlanner
 
 def find_default_workcell() -> Path:
     """Resolve workcell.yaml from installed ROS 2 share dir or source tree."""
+    fallback = Path(__file__).resolve().parent.parent / 'config' / 'workcell.yaml'
     try:
         from ament_index_python.packages import PackageNotFoundError, get_package_share_directory
-
+    except ImportError:
+        return fallback
+    try:
         share = get_package_share_directory('vision_pick_place')
         candidate = Path(share) / 'config' / 'workcell.yaml'
         if candidate.is_file():
             return candidate
-    except (ImportError, PackageNotFoundError):
+    except PackageNotFoundError:
         pass
-    return Path(__file__).resolve().parent.parent / 'config' / 'workcell.yaml'
+    return fallback
 
 
 def run_demo(config: WorkcellConfig) -> int:
