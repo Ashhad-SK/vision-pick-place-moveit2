@@ -16,7 +16,7 @@ setup(
         (os.path.join('share', package_name, 'urdf'), glob('urdf/*')),
         (os.path.join('share', package_name, 'launch'), glob('launch/*.py')),
     ],
-    install_requires=['setuptools', 'PyYAML', 'numpy'],
+    install_requires=['setuptools', 'PyYAML', 'numpy', 'matplotlib'],
     zip_safe=True,
     maintainer='Ashhad SK',
     maintainer_email='ashhadsk599@gmail.com',

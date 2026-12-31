@@ -32,7 +32,7 @@ def find_default_workcell() -> Path:
     return fallback
 
 
-def run_demo(config: WorkcellConfig) -> int:
+def run_demo(config: WorkcellConfig, out_dir: str = '') -> int:
     blocks = [
         ('red', 0.32, -0.12),
         ('green', 0.45, 0.04),
@@ -48,8 +48,10 @@ def run_demo(config: WorkcellConfig) -> int:
 
     planner = PickPlacePlanner(config)
     results = []
+    plans = []
     for obj in detections:
         plan = planner.plan(obj)
+        plans.append(plan)
         entry = {
             'detection': obj.to_dict(),
             'drop_bin': plan.drop_bin,
@@ -61,6 +63,13 @@ def run_demo(config: WorkcellConfig) -> int:
             err_mm = math.hypot(obj.pose_base.x - tx, obj.pose_base.y - ty) * 1000.0
             entry['localization_error_mm'] = round(err_mm, 2)
         results.append(entry)
+
+    if out_dir:
+        from .plotter import save_detection_overlay, save_trajectory_plot
+
+        base = Path(out_dir) / 'docs'
+        save_detection_overlay(img, detections, truth, base / 'perception_detection.png')
+        save_trajectory_plot(config, detections, plans, base / 'pick_place_trajectory.png')
 
     print(json.dumps({
         'mode': 'synthetic_demo',
@@ -77,6 +86,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument('--workcell', default='', help='Path to workcell.yaml.')
     parser.add_argument('--demo', action='store_true', help='Run synthetic tabletop demo.')
+    parser.add_argument('--out-dir', default='', help='Optional directory to save demo visualization PNGs under docs/.')
     parser.add_argument('--image', default='', help='Run detection + planning on an image file.')
     return parser
 
@@ -87,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     config = WorkcellConfig.from_yaml(workcell_path)
 
     if args.demo or not args.image:
-        return run_demo(config)
+        return run_demo(config, out_dir=args.out_dir)
 
     bgr = cv2.imread(args.image)
     if bgr is None:

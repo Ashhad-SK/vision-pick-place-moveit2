@@ -11,7 +11,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             ros-jazzy-xacro liburdfdom-tools \
-            python3-opencv python3-numpy python3-yaml python3-pytest \
+            python3-opencv python3-numpy python3-matplotlib python3-yaml python3-pytest \
             python3-colcon-common-extensions
       - name: Build and validate
         shell: bash
@@ -26,4 +26,10 @@ jobs:
           python3 -m py_compile $P/launch/*.py $P/vision_pick_place/*.py
           python3 -c "import yaml,glob; [yaml.safe_load(open(f)) for f in glob.glob('$P/config/*.yaml')]; print('yaml ok')"
           python3 -c "import xml.dom.minidom as m; m.parse('$P/config/arm.srdf'); print('srdf xml ok')"
-          ros2 run vision_pick_place pick_place_cli --demo
+          ros2 run vision_pick_place pick_place_cli --demo --out-dir /tmp/demo_out
+          test -f /tmp/demo_out/docs/perception_detection.png
+          test -f /tmp/demo_out/docs/pick_place_trajectory.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-visuals
+          path: /tmp/demo_out/docs/*.png
